@@ -1,0 +1,35 @@
+{
+  "name": "x_art_md",
+  "version": "1.0.0",
+  "description": "Convert X (Twitter) Articles to Markdown",
+  "type": "module",
+  "main": "dist/main.js",
+  "bin": {
+    "x_art_md": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "keywords": [
+    "twitter",
+    "x",
+    "article",
+    "markdown",
+    "cli"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "commander": "^15.0.0",
+    "turndown": "^7.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "@types/turndown": "^5.0.6",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}

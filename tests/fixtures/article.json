@@ -1,0 +1,16 @@
+{
+  "author": { "name": "Alice", "screen_name": "alice" },
+  "article": {
+    "title": "测试文章",
+    "content": {
+      "blocks": [
+        { "type": "unstyled", "text": "阅读原文", "inlineStyleRanges": [], "entityRanges": [{ "key": 0, "offset": 2, "length": 2 }] },
+        { "type": "atomic", "text": " ", "inlineStyleRanges": [], "entityRanges": [{ "key": 1, "offset": 0, "length": 1 }] }
+      ],
+      "entityMap": [
+        { "key": "abc", "value": { "type": "LINK", "data": { "url": "https://example.org/" } } },
+        { "key": "def", "value": { "type": "IMAGE", "data": { "src": "https://example.org/a.png", "alt": "截图" } } }
+      ]
+    }
+  }
+}

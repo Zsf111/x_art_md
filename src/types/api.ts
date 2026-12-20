@@ -1,10 +1,10 @@
 // --- DraftJS types (from FixTweet article content) ---
 
 export interface DraftJSBlock {
-  key: string;
+  key?: string;
   text: string;
   type: string;
-  depth: number;
+  depth?: number;
   inlineStyleRanges: InlineStyleRange[];
   entityRanges: EntityRange[];
   data?: Record<string, unknown>;
@@ -24,13 +24,14 @@ export interface EntityRange {
 
 export interface DraftJSEntity {
   type: string;
-  mutability: string;
+  mutability?: string;
   data: Record<string, unknown>;
 }
 
 export interface DraftJSContent {
   blocks: DraftJSBlock[];
-  entityMap: Record<string, DraftJSEntity>;
+  media?: Map<string, { url: string; video: boolean }>;
+  entityMap?: Record<string, DraftJSEntity>;
 }
 
 // --- FixTweet API response types ---
@@ -56,11 +57,9 @@ export interface FixTweetAuthor {
 }
 
 export interface FixTweetTweet {
-  id: string;
-  url: string;
   text: string;
-  author: FixTweetAuthor;
-  date: string;
+  author?: FixTweetAuthor;
+  date?: string;
   article?: FixTweetArticle;
   media?: FixTweetMedia[];
 }

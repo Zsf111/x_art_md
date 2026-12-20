@@ -13,8 +13,9 @@ export interface ScrapedData {
   description?: string;
 }
 
-export async function scrapeArticlePage(url: string): Promise<ScrapedData> {
+export async function scrapeArticlePage(url: string, timeout = 15): Promise<ScrapedData> {
   const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeout * 1000),
     headers: {
       'User-Agent': USER_AGENT,
       'Accept': 'text/html,application/xhtml+xml',
@@ -64,15 +65,15 @@ export async function scrapeArticlePage(url: string): Promise<ScrapedData> {
       const raw = $(el).text();
       const parsed = JSON.parse(raw);
       if (parsed['@type'] === 'SocialMediaPosting' || parsed['@type'] === 'Article') {
-        if (!data.title && parsed.headline) data.title = parsed.headline;
-        if (!data.publishedAt && parsed.datePublished) data.publishedAt = parsed.datePublished;
-        if (parsed.author?.['@type'] === 'Person') {
+        if (!data.title && typeof parsed.headline === 'string') data.title = parsed.headline;
+        if (!data.publishedAt && typeof parsed.datePublished === 'string') data.publishedAt = parsed.datePublished;
+        if (parsed.author?.['@type'] === 'Person' && typeof parsed.author.name === 'string') {
           data.author = {
             name: parsed.author.name || 'Unknown',
-            handle: (parsed.author.alternateName || parsed.author.name || 'unknown').replace(/^@/, ''),
+            handle: (typeof parsed.author.alternateName === 'string' ? parsed.author.alternateName : parsed.author.name).replace(/^@/, ''),
           };
         }
-        if (!data.bodyHtml && parsed.articleBody) {
+        if (!data.bodyHtml && typeof parsed.articleBody === 'string') {
           data.bodyHtml = parsed.articleBody;
         }
       }
@@ -84,8 +85,9 @@ export async function scrapeArticlePage(url: string): Promise<ScrapedData> {
   // --- Try article body in SSR HTML ---
   // X articles may have content in [data-testid="article-body"] or similar
   // Since X is an SPA, this is often empty — caller should fall back to FixTweet
-  const articleBody = $('[data-testid="article-body"], article[role="article"]').html();
-  if (articleBody) {
+  const articleBody = $('[data-testid="article-body"]').first().html() ||
+    $('article[role="article"]').first().html();
+  if (articleBody?.trim()) {
     data.bodyHtml = articleBody;
   }
 

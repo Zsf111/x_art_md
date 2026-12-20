@@ -1,14 +1,13 @@
 import { UrlParseError } from './types/errors.js';
 
-const TWEET_ID_RE = /(?:x\.com|twitter\.com|fxtwitter\.com|vxtwitter\.com|fixupx\.com)\/\w+\/status\/(\d+)/i;
+const HOST = /^(?:(?:www|mobile|m)\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx)\.com$/i;
 
 export function extractTweetId(rawUrl: string): string {
-  const trimmed = rawUrl.trim();
-  const match = trimmed.match(TWEET_ID_RE);
-  if (!match?.[1]) {
-    throw new UrlParseError(
-      `Invalid X URL. Expected format: https://x.com/<username>/status/<id>\nGot: ${trimmed}`
-    );
+  const url = URL.parse(rawUrl.trim());
+  const match = url?.pathname.match(/^\/(?:\w+|i\/web)\/(?:status|article)\/(\d+)(?:\/(?:photo|video)\/\d+)?\/?$/i);
+  if (!url || !/^https?:$/.test(url.protocol) || !HOST.test(url.hostname) ||
+      url.username || url.password || url.port || !match) {
+    throw new UrlParseError('Invalid X URL. Expected https://x.com/<username>/status/<id> or https://x.com/<username>/article/<id>');
   }
   return match[1];
 }

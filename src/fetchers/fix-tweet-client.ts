@@ -1,16 +1,15 @@
-import type { FixTweetResponse, FixTweetTweet } from '../types/api.js';
+import type { FixTweetTweet } from '../types/api.js';
+import { parseTweet } from '../parsers/fix-tweet.js';
 
 const FX_TWITTER_API = 'https://api.fxtwitter.com/status';
 
-export async function fetchFixTweet(tweetId: string): Promise<FixTweetTweet | null> {
-  const url = `${FX_TWITTER_API}/${tweetId}`;
-  const res = await fetch(url);
+export async function fetchFixTweet(tweetId: string, timeout = 15): Promise<FixTweetTweet | null> {
+  const res = await fetch(`${FX_TWITTER_API}/${tweetId}`, {
+    signal: AbortSignal.timeout(timeout * 1000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`FixTweet API returned ${res.status}: ${res.statusText}`);
 
-  if (!res.ok) {
-    if (res.status === 404) return null;
-    throw new Error(`FixTweet API returned ${res.status}: ${res.statusText}`);
-  }
-
-  const json: FixTweetResponse = await res.json();
-  return json.tweet ?? null;
+  const json: unknown = await res.json();
+  return parseTweet(json);
 }

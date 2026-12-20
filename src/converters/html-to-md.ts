@@ -9,11 +9,10 @@ const td = new TurndownService({
 
 // Remove link hrefs that are just t.co tracking URLs — keep the text
 td.addRule('tco-links', {
-  filter: (node, options) => {
-    return (
-      node.nodeName === 'A' &&
-      (node as HTMLElement).getAttribute('href')?.includes('t.co') === true
-    );
+  filter: (node) => {
+    if (node.nodeName !== 'A') return false;
+    const href = node.getAttribute('href') || '';
+    return URL.parse(href, 'https://x.com')?.hostname === 't.co';
   },
   replacement: (content) => content,
 });

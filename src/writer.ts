@@ -17,37 +17,33 @@ export function generateFilename(article: Article, tweetId: string): string {
   return `x-article-${tweetId}.md`;
 }
 
-export function formatFrontmatter(article: Article): string {
+export function formatFrontmatter(article: Article, obsidian = false): string {
   const lines: string[] = ['---'];
 
-  if (article.title) {
-    lines.push(`title: "${escapeYaml(article.title)}"`);
-  }
-
+  const quote = JSON.stringify;
+  if (article.title) lines.push(`title: ${quote(article.title)}`);
+  if (obsidian) lines.push('tags:', '  - x-article');
   if (article.author) {
-    lines.push('author:');
-    lines.push(`  name: "${escapeYaml(article.author.name)}"`);
-    lines.push(`  handle: "@${article.author.handle}"`);
-    if (article.author.avatarUrl) {
-      lines.push(`  avatar_url: "${article.author.avatarUrl}"`);
-    }
+    const { name, handle, avatarUrl } = article.author;
+    if (obsidian) lines.push(`author: ${quote(name)}`, `handle: ${quote('@' + handle)}`);
+    else lines.push('author:', `  name: ${quote(name)}`, `  handle: ${quote('@' + handle)}`);
+    if (!obsidian && avatarUrl) lines.push(`  avatar_url: ${quote(avatarUrl)}`);
   }
-
-  if (article.publishedAt) {
-    lines.push(`published_at: "${article.publishedAt}"`);
-  }
-
-  lines.push(`source_url: "${article.url}"`);
-  lines.push(`retrieved_at: "${new Date().toISOString()}"`);
-  lines.push(`content_source: "${article.sourceType}"`);
-  lines.push('---');
-  lines.push('');
-
+  if (article.publishedAt) lines.push(`published_at: ${quote(article.publishedAt)}`);
+  lines.push(
+    `source_url: ${quote(article.url)}`,
+    `retrieved_at: ${quote(new Date().toISOString())}`,
+    `content_source: ${quote(article.sourceType)}`,
+    '---', ''
+  );
   return lines.join('\n');
 }
 
-function escapeYaml(str: string): string {
-  return str.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+export function serializeArticle(article: Article, frontmatter = true, obsidian = false): string {
+  if (!article.body.trim()) throw new OutputError('Refusing to write an empty article.');
+  const header = frontmatter ? formatFrontmatter(article, obsidian) : '';
+  const heading = obsidian && article.title ? '# ' + article.title.replace(/\s+/g, ' ') + '\n\n' : '';
+  return header + heading + article.body;
 }
 
 export async function writeArticle(
@@ -55,33 +51,29 @@ export async function writeArticle(
   tweetId: string,
   outputPath?: string,
   outputDir?: string,
-  includeFrontmatter = true
+  includeFrontmatter = true,
+  force = false,
+  obsidian = false
 ): Promise<string> {
-  let filePath: string;
-
-  if (outputPath && isAbsolute(outputPath)) {
-    filePath = outputPath;
-  } else if (outputPath) {
-    filePath = outputDir ? join(outputDir, outputPath) : outputPath;
-  } else {
-    const filename = generateFilename(article, tweetId);
-    filePath = outputDir ? join(outputDir, filename) : filename;
-  }
-
-  const parts: string[] = [];
-  if (includeFrontmatter) {
-    parts.push(formatFrontmatter(article));
-  }
-  parts.push(article.body);
-
+  if (!article.body.trim()) throw new OutputError('Refusing to write an empty article.');
+  const name = outputPath || generateFilename(article, tweetId);
+  const base = outputDir && !isAbsolute(name) ? join(outputDir, name) : name;
+  const content = serializeArticle(article, includeFrontmatter, obsidian);
+  let path = base;
   try {
-    await mkdir(dirname(filePath), { recursive: true });
-    await writeFile(filePath, parts.join(''), 'utf-8');
+    await mkdir(dirname(base), { recursive: true });
+    // Exclusive creation also protects simultaneous CLI invocations.
+    for (let n = 2; ; n++) {
+      try {
+        await writeFile(path, content, { flag: force ? 'w' : 'wx' });
+        return path;
+      } catch (err) {
+        if (force || (err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+        if (outputPath) throw new Error('File exists. Use --force to overwrite.');
+        path = base.slice(0, -3) + `-${n}.md`;
+      }
+    }
   } catch (err) {
-    throw new OutputError(
-      `Failed to write ${filePath}: ${(err as Error).message}`
-    );
+    throw new OutputError(`Failed to write ${path}: ${(err as Error).message}`);
   }
-
-  return filePath;
 }

@@ -2,5 +2,6 @@ node_modules/
 dist/
 *.md
 !README.md
+!README.en.md
 .env
 .DS_Store

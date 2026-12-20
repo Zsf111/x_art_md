@@ -1,5 +1,7 @@
 # xmd
 
+**简体中文** · [English](README.en.md)
+
 将 X 长文保存为 Markdown 文件。支持剪贴板输入、批量转换、图片本地化和管道输出，无需 API Key。
 
 ```bash

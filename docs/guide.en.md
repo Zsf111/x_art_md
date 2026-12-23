@@ -1,6 +1,6 @@
-# xmd
+# xmd user guide
 
-[简体中文](README.md) · **English**
+[Back to quick start](../README.md#english) · [简体中文](guide.zh.md)
 
 Save X (Twitter) Articles as Markdown from the command line. Paste a link, process a list of URLs, or pipe the result to another tool. No API key required.
 
@@ -126,7 +126,7 @@ Run `npm test` to build and run the offline suite. Tests mock network responses 
 
 ### Replay public articles
 
-The [fixture manifest](tests/fixtures/public-articles.json) records URLs, block counts, entity order, and video positions for six public articles. Offline tests reconstruct their structure with placeholder text. To check link labels and destinations, media, dividers, and code blocks against full responses, download them locally.
+The [fixture manifest](../tests/fixtures/public-articles.json) records URLs, block counts, entity order, and video positions for six public articles. Offline tests reconstruct their structure with placeholder text. To check link labels and destinations, media, dividers, and code blocks against full responses, download them locally.
 
 ```bash
 export XMD_FIXTURES="$(mktemp -d)"
@@ -147,7 +147,7 @@ If an author edits an article or the API changes, inspect the response before up
 
 1. For a URL, xmd sends the post ID to FixTweet. It matches entities by numeric key and media by ID, then returns the article if it has a usable body.
 2. Otherwise, xmd tries the original page HTML, then plain post text from FixTweet. Requests have separate timeouts. With `--no-fxtwitter`, xmd only fetches the original page for article content.
-3. Local HTML bypasses article fetching. Turndown converts HTML. The [DraftJS parser](src/parsers/draftjs.ts) builds document blocks for the [Markdown renderer](src/renderers/markdown.ts).
+3. Local HTML bypasses article fetching. Turndown converts HTML. The [DraftJS parser](../src/parsers/draftjs.ts) builds document blocks for the [Markdown renderer](../src/renderers/markdown.ts).
 4. All sources share the same writer. Images keep their remote URLs by default. Videos link to the highest-bitrate MP4 available. The cover image is excluded from the body.
 
 Built with TypeScript, Node.js, Commander, Cheerio, and Turndown.

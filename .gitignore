@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.md
 !README.md
+!README.en.md
 !docs/guide.zh.md
 !docs/guide.en.md
 .env

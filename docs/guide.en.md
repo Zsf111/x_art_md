@@ -1,6 +1,6 @@
 # xmd user guide
 
-[Back to quick start](../README.md#english) · [简体中文](guide.zh.md)
+[Back to quick start](../README.en.md) · [简体中文](guide.zh.md)
 
 Save X (Twitter) Articles as Markdown from the command line. Paste a link, process a list of URLs, or pipe the result to another tool. No API key required.
 
